@@ -188,7 +188,6 @@
 		}
 		
 		onCollectionSelected() {
-			this.searchTextbox.value = '';
 			this.updateMode();
 		}
 

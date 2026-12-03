@@ -291,6 +291,28 @@ describe("CollectionViewItemTree", function () {
 			assert.isNumber(itemsView.getRowIndexByID(highlight.id));
 			assert.isNumber(itemsView.getRowIndexByID(underline.id));
 		});
+		
+		it("should keep the search when switching collections", async function () {
+			let collection = await createDataObject('collection');
+			let match = await createDataObject('item', { title: "zkeepSearch", collections: [collection.id] });
+			await createDataObject('item', { collections: [collection.id] });
+			
+			try {
+				quicksearch.value = "zkeepSearch";
+				await zp.search();
+				await select(win, collection);
+				itemsView = zp.itemsView;
+				
+				assert.equal(quicksearch.value, "zkeepSearch");
+				assert.sameMembers(itemsView._rows.map(row => row.id), [match.id]);
+			}
+			finally {
+				quicksearch.value = "";
+				await zp.search();
+				await collection.eraseTx();
+				await match.eraseTx();
+			}
+		});
 	});
 	
 	describe("#selectItem()", function () {

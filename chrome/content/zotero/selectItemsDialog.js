@@ -142,7 +142,11 @@ var onCollectionSelected = async function () {
 	if (itemsView && itemsView.collectionTreeRows[0]?.id == collectionTreeRow.id) {
 		return;
 	}
-	collectionTreeRow.setSearch('');
+	// Keep the quick search for the new collection
+	collectionTreeRow.setSearch(
+		document.getElementById('zotero-tb-search-textbox').value,
+		Zotero.Prefs.getForWindow(window, 'search.quicksearch-mode')
+	);
 	Zotero.Prefs.set('lastViewedFolder', collectionTreeRow.id);
 	
 	itemsView.setItemsPaneMessage(Zotero.getString('pane.items.loading'));

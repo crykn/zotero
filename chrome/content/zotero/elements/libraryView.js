@@ -801,8 +801,10 @@
 			// Rename tab
 			Zotero_Tabs.rename(this.tabID);
 			
-			// Clear quick search and tag selector when switching views
-			this.getElement('zotero-tb-search').onCollectionSelected();
+			// Keep the quick search for the new view, and clear the tag selector
+			let searchBox = this.getElement('zotero-tb-search');
+			let searchText = searchBox.value;
+			searchBox.onCollectionSelected();
 			if (this.tagSelector) {
 				this.tagSelector.clearTagSelection();
 			}
@@ -813,7 +815,7 @@
 			}
 			
 			for (let collectionTreeRow of collectionTreeRows) {
-				collectionTreeRow.setSearch('');
+				this._setQuickSearchOnRow(collectionTreeRow, searchText);
 				if (this.tagSelector) {
 					collectionTreeRow.setTags(this.tagSelector.getTagSelection());
 				}
@@ -937,6 +939,31 @@
 			return [...this.collectionsView.selection.selected]
 				.sort((a, b) => a - b)
 				.map(index => this.collectionsView.getRow(index));
+		}
+		
+		/**
+		 * Apply quick search text to a collection tree row without refreshing the items list,
+		 * the same way search() does
+		 *
+		 * @param {Zotero.CollectionTreeRow} collectionTreeRow
+		 * @param {String} searchText - Empty to clear the quick search
+		 */
+		_setQuickSearchOnRow(collectionTreeRow, searchText) {
+			let mode = Zotero.Prefs.getForWindow(window, 'search.quicksearch-mode');
+			let query = searchText && Zotero.SearchQuery.getSearch(searchText, { mode });
+			this._quickSearchIsQuery = !!query;
+			if (query) {
+				collectionTreeRow.setSearch('');
+				if (!this._getActiveAdvancedSearch()) {
+					collectionTreeRow.setAdvancedSearch(query);
+				}
+			}
+			else {
+				collectionTreeRow.setSearch(
+					searchText ? Zotero.SearchQuery.parse(searchText).text : '',
+					mode
+				);
+			}
 		}
 		
 		/**

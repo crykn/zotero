@@ -2052,6 +2052,11 @@ describe("Zotero.CollectionTree", function () {
 			await itemsView._refreshPromise;
 			assert.equal(itemsView.rowCount, 1);
 			assert.equal(itemsView.getRow(0).ref.id, feedItem1.id);
+			
+			// The quick search is kept when switching collections, so don't leave it for later tests
+			quickSearch.value = "";
+			quickSearch.doCommand();
+			await itemsView._refreshPromise;
 		});
 
 		it("should be bold if any feed items are unread", async function () {
